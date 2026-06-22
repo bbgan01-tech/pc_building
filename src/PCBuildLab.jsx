@@ -185,42 +185,51 @@ function buildMotherboard() {
   const board = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 2.9), pcb);
   g.add(board);
 
+  // Note: this board is built flat (lying in the XZ plane) and then the
+  // WHOLE assembly (board + CPU + cooler + RAM + storage + GPU, added as
+  // siblings at install time) gets rotated -90° around X so it stands
+  // upright against the case's back wall. Because of how that rotation
+  // maps axes, all "component-facing" surfaces here are placed on the
+  // *-Y* side (negative y) so they end up facing the camera once the
+  // board is standing up. Local +Z becomes world "up" after rotation,
+  // so higher local Z = mounted higher on the upright board.
+
   // CPU socket outline
   const socketMat = makeMat(0x2e4a5e, { metalness: 0.3, roughness: 0.55 });
   const socket = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.7), socketMat);
-  socket.position.set(0.4, 0.05, 0.5);
+  socket.position.set(0.4, -0.05, 0.5);
   g.add(socket);
 
   // RAM slots (4)
   const slotMat = makeMat(0x36546b, { metalness: 0.4, roughness: 0.45 });
   for (let i = 0; i < 4; i++) {
     const slot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 1.1), slotMat);
-    slot.position.set(1.05 + i * 0.13, 0.05, -0.4);
+    slot.position.set(1.05 + i * 0.13, -0.05, -0.4);
     g.add(slot);
   }
 
   // PCIE slot for GPU
   const pcie = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.05, 0.16), slotMat);
-  pcie.position.set(-0.3, 0.05, -1.0);
+  pcie.position.set(-0.3, -0.05, -1.0);
   g.add(pcie);
 
   // M.2 slot
   const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.15), makeMat(0x4a6580));
-  m2.position.set(-0.8, 0.04, 0.9);
+  m2.position.set(-0.8, -0.04, 0.9);
   g.add(m2);
 
   // small chipset caps scattered
   const capMat = makeMat(0x223344, { metalness: 0.55 });
   for (let i = 0; i < 8; i++) {
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.08, 6), capMat);
-    cap.position.set(-1.0 + Math.random() * 0.6, 0.07, 1.0 - Math.random() * 0.8);
+    cap.position.set(-1.0 + Math.random() * 0.6, -0.07, 1.0 - Math.random() * 0.8);
     g.add(cap);
   }
 
-  g.userData.socketPos = new THREE.Vector3(0.4, 0.08, 0.5);
-  g.userData.ramPos = new THREE.Vector3(1.2, 0.08, -0.4);
-  g.userData.pciePos = new THREE.Vector3(-0.3, 0.1, -1.0);
-  g.userData.m2Pos = new THREE.Vector3(-0.8, 0.06, 0.9);
+  g.userData.socketPos = new THREE.Vector3(0.4, -0.08, 0.5);
+  g.userData.ramPos = new THREE.Vector3(1.2, -0.08, -0.4);
+  g.userData.pciePos = new THREE.Vector3(-0.3, -0.1, -1.0);
+  g.userData.m2Pos = new THREE.Vector3(-0.8, -0.06, 0.9);
   return g;
 }
 
@@ -242,37 +251,51 @@ function buildCPU() {
 
 function buildCooler() {
   const g = new THREE.Group();
-  const finMat = makeMat(0xb8c4cc, { metalness: 0.8, roughness: 0.25 });
-  // stack of fins
-  for (let i = 0; i < 10; i++) {
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.5, 0.02), finMat);
-    fin.position.set(0, 0.35, -0.45 + i * 0.1);
-    g.add(fin);
-  }
-  // heatpipes
+  // Base block sits on the CPU, fins/fan extend along the group's local
+  // +Y axis (this group gets rotation.x = +PI/2 at install time, which
+  // sends local +Y -> world +Z, so the whole tower correctly points
+  // toward the camera/case-front instead of into the back wall).
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.5), makeMat(0x8a96a0, { metalness: 0.85 }));
+  base.position.y = 0.05;
+  g.add(base);
+
+  // heatpipes running up from the base
   const pipeMat = makeMat(0xcc8855, { metalness: 0.9, roughness: 0.2 });
   for (let i = 0; i < 3; i++) {
-    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.75, 8), pipeMat);
-    pipe.rotation.z = Math.PI / 2;
-    pipe.position.set(-0.25 + i * 0.25, 0.1, 0);
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.45, 8), pipeMat);
+    pipe.position.set(-0.15 + i * 0.15, 0.32, 0);
     g.add(pipe);
   }
-  // base block
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.5), makeMat(0x8a96a0, { metalness: 0.85 }));
-  base.position.y = -0.16;
-  g.add(base);
-  // fan
-  const fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 8, 16), makeMat(0x2c3c4e));
-  fanRing.position.set(0, 0.35, 0);
+
+  // fin stack - plates perpendicular to the tower's long axis, stacked
+  // along local Y (height of the tower)
+  const finMat = makeMat(0xb8c4cc, { metalness: 0.8, roughness: 0.25 });
+  for (let i = 0; i < 9; i++) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.02, 0.55), finMat);
+    fin.position.set(0, 0.22 + i * 0.065, 0);
+    g.add(fin);
+  }
+
+  // fan, disc face pointing along local +Z (so it ends up facing world
+  // -Y... instead we want it facing the same direction the tower points,
+  // local +Y) - mount the fan on the side of the fin stack facing +Z so
+  // it draws air through the fins toward the camera once rotated.
+  const fanMat = makeMat(0x2c3c4e);
+  const fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.035, 8, 16), fanMat);
+  fanRing.position.set(0, 0.5, 0.3);
   g.add(fanRing);
   const fanBladeMat = makeMat(0x46596c, { transparent: true, opacity: 0.85 });
+  const bladeGroup = new THREE.Group();
+  bladeGroup.position.set(0, 0.5, 0.3);
   for (let i = 0; i < 5; i++) {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.1), fanBladeMat);
-    blade.position.set(0, 0.35, 0);
-    blade.rotation.y = (i / 5) * Math.PI * 2;
-    blade.translateX(0.18);
-    g.add(blade);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.02), fanBladeMat);
+    blade.rotation.z = (i / 5) * Math.PI * 2;
+    blade.translateX(0.14);
+    bladeGroup.add(blade);
   }
+  g.add(bladeGroup);
+  g.userData.spinPart = bladeGroup;
+
   return g;
 }
 
@@ -308,11 +331,11 @@ function buildStorage() {
 
 function buildGPU() {
   const g = new THREE.Group();
-  const shroud = makeMat(0x2e3d4e, { metalness: 0.5, roughness: 0.35 });
+  const shroud = makeMat(0x4a5d70, { metalness: 0.45, roughness: 0.35 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.4, 0.85), shroud);
   g.add(body);
   // fans
-  const fanMat = makeMat(0x223344, { metalness: 0.3 });
+  const fanMat = makeMat(0x36495c, { metalness: 0.3 });
   for (let i = 0; i < 2; i++) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 8, 16), fanMat);
     ring.rotation.x = Math.PI / 2;
@@ -320,15 +343,15 @@ function buildGPU() {
     g.add(ring);
   }
   // backplate
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.04, 0.85), makeMat(0x46596c, { metalness: 0.7 }));
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.04, 0.85), makeMat(0x5c7086, { metalness: 0.7 }));
   plate.position.y = -0.22;
   g.add(plate);
   // PCIe bracket
-  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.85), makeMat(0x36495c, { metalness: 0.6 }));
+  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.85), makeMat(0x46596c, { metalness: 0.6 }));
   bracket.position.set(-1.0, -0.1, 0);
   g.add(bracket);
-  // accent strip
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.04, 0.05), makeMat(COLORS.accent, { emissive: 0x1a3a4a, emissiveIntensity: 0.5 }));
+  // accent strip - bright glow so the card reads clearly even in shadow
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.04, 0.05), makeMat(COLORS.accent, { emissive: 0x5ec8f8, emissiveIntensity: 1.1 }));
   strip.position.set(0, 0.21, 0.43);
   g.add(strip);
   return g;
@@ -337,25 +360,41 @@ function buildGPU() {
 function buildFan() {
   const g = new THREE.Group();
   const frameMat = makeMat(0x2e3d4e, { metalness: 0.35, roughness: 0.5 });
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.18), frameMat);
-  g.add(frame);
   const hubMat = makeMat(0x223344, { metalness: 0.3 });
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.2, 12), hubMat);
-  hub.rotation.x = Math.PI / 2;
-  g.add(hub);
   const bladeMat = makeMat(0x4a5d70, { transparent: true, opacity: 0.85 });
-  const bladeGroup = new THREE.Group();
-  for (let i = 0; i < 7; i++) {
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.1), bladeMat);
-    blade.rotation.y = (i / 7) * Math.PI * 2;
-    blade.translateX(0.2);
-    bladeGroup.add(blade);
+  const ringMat = makeMat(COLORS.accent, { emissive: 0x5ec8f8, emissiveIntensity: 0.8 });
+
+  // Two fan units stacked vertically (local Y), matching the reference
+  // photos where the case's side panel has a vertical pair of intake fans.
+  for (let unit = 0; unit < 2; unit++) {
+    const offsetY = unit === 0 ? 0.52 : -0.52;
+
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.18), frameMat);
+    frame.position.y = offsetY;
+    g.add(frame);
+
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.2, 12), hubMat);
+    hub.rotation.x = Math.PI / 2;
+    hub.position.y = offsetY;
+    g.add(hub);
+
+    const bladeGroup = new THREE.Group();
+    bladeGroup.position.y = offsetY;
+    for (let i = 0; i < 7; i++) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.1), bladeMat);
+      blade.rotation.y = (i / 7) * Math.PI * 2;
+      blade.translateX(0.2);
+      bladeGroup.add(blade);
+    }
+    g.add(bladeGroup);
+    if (!g.userData.spinParts) g.userData.spinParts = [];
+    g.userData.spinParts.push(bladeGroup);
+
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.025, 8, 20), ringMat);
+    ring.position.y = offsetY;
+    g.add(ring);
   }
-  g.add(bladeGroup);
-  g.userData.spinPart = bladeGroup;
-  // ring accent
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.025, 8, 20), makeMat(COLORS.accent, { emissive: 0x1a3a4a, emissiveIntensity: 0.4 }));
-  g.add(ring);
+
   return g;
 }
 
@@ -442,30 +481,97 @@ const BUILDERS = {
 
 /* Target local position/rotation/scale (relative to case group) per part,
    chosen to visually make sense inside/around the case build. */
+/* Case local space (case group origin at its center):
+     x: -1.8 (left/glass side)  to  1.8 (right side)
+     y: -2.1 (bottom)            to  2.1 (top)
+     z: -1.7 (back wall)         to  1.7 (front opening, camera side)
+
+   Matching the real reference photos: the motherboard is mounted UPRIGHT
+   flush against the back wall (not lying flat like a tray). It was
+   originally built as a flat panel lying in the XZ plane, with its
+   components placed on the local -Y face (see buildMotherboard) and its
+   "depth" axis (local Z, where higher Z = higher up the board, i.e. the
+   CPU/RAM area vs. the PCIe area) running front-to-back.
+
+   To stand it up, the whole board gets rotation.x = -PI/2, which sends:
+     local +Z (up-the-board axis)      -> world +Y (up)        ✓
+     local -Y (component-facing side)  -> world +Z (toward camera) ✓
+   So MOBO_POS + R(-90,X) @ localOffset gives the correct world position
+   for anything mounted "on" the board (CPU, in practice). Parts that
+   stick OUT from the board (cooler fan, RAM, GPU) are handled with their
+   own appropriate rotation - worked out per-part below - since a single
+   rotation can't correctly orient every attached part at once. */
+const MOBO_POS = [-0.15, -0.2, -1.55];
+const MOBO_ROT = [-Math.PI / 2, 0, 0];
+
+function rotX(v, theta) {
+  const c = Math.cos(theta), s = Math.sin(theta);
+  return [v[0], c * v[1] - s * v[2], s * v[1] + c * v[2]];
+}
+function addVec(a, b) {
+  return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+}
+function mountOnBoard(localOffset) {
+  return addVec(MOBO_POS, rotX(localOffset, MOBO_ROT[0]));
+}
+
+const MOBO_SOCKET_LOCAL = [0.4, -0.08, 0.5];
+const MOBO_RAM_LOCAL = [1.2, -0.08, -0.4];
+const MOBO_PCIE_LOCAL = [-0.3, -0.1, -1.0];
+const MOBO_M2_LOCAL = [-0.8, -0.06, 0.9];
+
 function getTargetTransform(id) {
   switch (id) {
     case "psu":
-      return { pos: [1.3, -1.55, -0.9], rot: [0, 0, 0], scale: 1 };
+      // Bottom of the case, with clearance from the side wall so its
+      // cable stub doesn't poke through the case panel.
+      return { pos: [0.55, -1.6, -1.1], rot: [0, 0, 0], scale: 0.95 };
     case "mobo":
-      return { pos: [-0.7, 0.2, -1.1], rot: [0, 0, 0], scale: 1 };
+      // Mounted upright against the back wall, matching a real case.
+      return { pos: MOBO_POS, rot: MOBO_ROT, scale: 1 };
     case "cpu":
-      return { pos: [-0.3, 0.28, -0.6], rot: [0, 0, 0], scale: 1 };
+      // A flat lid sitting right on the socket - same rotation as the
+      // board itself, since it mounts flush against it.
+      return { pos: mountOnBoard(MOBO_SOCKET_LOCAL), rot: MOBO_ROT, scale: 1 };
     case "cooler":
-      return { pos: [-0.3, 0.6, -0.6], rot: [0, 0, 0], scale: 1 };
+      // Rebuilt with height along its own +Y and fan facing +Z by
+      // default, so it already stands correctly without extra rotation -
+      // just sits right on top of the CPU, pushed slightly toward the
+      // camera so the fan isn't buried against the board.
+      return {
+        pos: mountOnBoard([MOBO_SOCKET_LOCAL[0], MOBO_SOCKET_LOCAL[1] - 0.1, MOBO_SOCKET_LOCAL[2]]),
+        rot: [0, 0, 0],
+        scale: 0.85,
+      };
     case "ram":
-      return { pos: [0.45, 0.5, -1.5], rot: [0, 0, 0], scale: 1 };
+      // RAM sticks are already tall along world Y in their own geometry,
+      // so no rotation is needed at all - just position them standing in
+      // the slot area, slightly out from the board toward the camera.
+      return { pos: mountOnBoard([MOBO_RAM_LOCAL[0], MOBO_RAM_LOCAL[1] - 0.06, MOBO_RAM_LOCAL[2]]), rot: [0, 0, 0], scale: 0.8 };
     case "storage":
-      return { pos: [-1.1, -0.55, -0.2], rot: [0, Math.PI / 2, 0], scale: 1 };
+      // Small M.2 board mounted flush against the motherboard.
+      return { pos: mountOnBoard(MOBO_M2_LOCAL), rot: [0, 0, Math.PI / 2], scale: 0.85 };
     case "gpu":
-      return { pos: [-0.5, -0.4, -1.1], rot: [0, 0, 0], scale: 1 };
+      // A real GPU plugs in horizontally below the CPU and sticks straight
+      // out toward the camera - its long axis is already horizontal in
+      // its own geometry, so no rotation is needed, just position it
+      // below the CPU/socket area, close to the board like a real PCIe
+      // card (not floating far out in open space).
+      return { pos: [-0.35, -0.65, -1.0], rot: [0, 0, 0], scale: 0.85 };
     case "fans":
-      return { pos: [0, 0, -3.28], rot: [0, 0, 0], scale: 1 };
+      // Mounted on the side wall, matching the reference photos where
+      // intake fans line up vertically on the right-hand panel.
+      return { pos: [1.62, 0.1, 0.2], rot: [0, Math.PI / 2, 0], scale: 0.85 };
     case "monitor":
-      return { pos: [0, 3.0, -1], rot: [0, 0, 0], scale: 1.05 };
+      // Floats above the case, like sitting on a desk behind/above it.
+      return { pos: [0, 3.4, -0.4], rot: [0, 0, 0], scale: 1.05 };
     case "keyboard":
-      return { pos: [-1.1, -2.6, 1.4], rot: [0, 0, 0], scale: 1 };
+      // Flat on the same ground level as the case's feet, clearly in front
+      // of the case opening (not underneath it).
+      return { pos: [-0.9, -2.0, 3.0], rot: [0, 0, 0], scale: 0.9 };
     case "mouse":
-      return { pos: [1.6, -2.62, 1.5], rot: [0, 0, 0], scale: 1 };
+      // Beside the keyboard, same floor height.
+      return { pos: [1.5, -1.65, 3.0], rot: [0, 0, 0], scale: 0.9 };
     default:
       return { pos: [0, 0, 0], rot: [0, 0, 0], scale: 1 };
   }
@@ -728,9 +834,15 @@ export default function PCBuildLab() {
       if (mesh.userData.spinPart) {
         fansRef.current.push(mesh.userData.spinPart);
       }
+      if (mesh.userData.spinParts) {
+        fansRef.current.push(...mesh.userData.spinParts);
+      }
       mesh.traverse((child) => {
         if (child.userData && child.userData.spinPart) {
           fansRef.current.push(child.userData.spinPart);
+        }
+        if (child.userData && child.userData.spinParts) {
+          fansRef.current.push(...child.userData.spinParts);
         }
       });
 
