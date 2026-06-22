@@ -8,8 +8,8 @@ import * as THREE from "three";
    ============================================================ */
 
 const COLORS = {
-  bg: 0x0e1b2e,
-  bgHex: "#0e1b2e",
+  bg: 0x142440,
+  bgHex: "#142440",
   line: "#3d6b99",
   lineDim: "#274a6b",
   accent: "#5ec8f8",
@@ -108,8 +108,8 @@ function makeMat(hex, opts = {}) {
 
 function buildCase() {
   const g = new THREE.Group();
-  const matBody = makeMat(0x1b2c40, { metalness: 0.6, roughness: 0.4 });
-  const matEdge = makeMat(0x3d6b99, { metalness: 0.2, roughness: 0.6 });
+  const matBody = makeMat(0x2a3f5c, { metalness: 0.45, roughness: 0.45 });
+  const matEdge = makeMat(0x5ec8f8, { metalness: 0.15, roughness: 0.5 });
 
   const W = 3.6, H = 4.2, D = 3.4;
 
@@ -161,17 +161,17 @@ function buildCase() {
 
 function buildPSU() {
   const g = new THREE.Group();
-  const mat = makeMat(0x202b3a, { metalness: 0.7, roughness: 0.35 });
+  const mat = makeMat(0x3a4a63, { metalness: 0.55, roughness: 0.35 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.5), mat);
   g.add(body);
   // fan grille hint - ring of small cylinders
-  const fanMat = makeMat(0x0c1620, { metalness: 0.2, roughness: 0.8 });
+  const fanMat = makeMat(0x223044, { metalness: 0.25, roughness: 0.7 });
   const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 16), fanMat);
   fan.rotation.x = Math.PI / 2;
   fan.position.set(0, -0.47, 0);
   g.add(fan);
   // cable stub
-  const cableMat = makeMat(0x101820, { metalness: 0.1, roughness: 0.9 });
+  const cableMat = makeMat(0x1c2838, { metalness: 0.15, roughness: 0.8 });
   const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.6, 8), cableMat);
   cable.rotation.z = Math.PI / 2;
   cable.position.set(0.9, 0.2, 0);
@@ -181,18 +181,18 @@ function buildPSU() {
 
 function buildMotherboard() {
   const g = new THREE.Group();
-  const pcb = makeMat(0x0c3a2e, { metalness: 0.1, roughness: 0.7 });
+  const pcb = makeMat(0x1c6b4f, { metalness: 0.15, roughness: 0.6 });
   const board = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 2.9), pcb);
   g.add(board);
 
   // CPU socket outline
-  const socketMat = makeMat(0x162430, { metalness: 0.3, roughness: 0.6 });
+  const socketMat = makeMat(0x2e4a5e, { metalness: 0.3, roughness: 0.55 });
   const socket = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.7), socketMat);
   socket.position.set(0.4, 0.05, 0.5);
   g.add(socket);
 
   // RAM slots (4)
-  const slotMat = makeMat(0x1c2c3c, { metalness: 0.4, roughness: 0.5 });
+  const slotMat = makeMat(0x36546b, { metalness: 0.4, roughness: 0.45 });
   for (let i = 0; i < 4; i++) {
     const slot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 1.1), slotMat);
     slot.position.set(1.05 + i * 0.13, 0.05, -0.4);
@@ -205,12 +205,12 @@ function buildMotherboard() {
   g.add(pcie);
 
   // M.2 slot
-  const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.15), makeMat(0x2a3f55));
+  const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.15), makeMat(0x4a6580));
   m2.position.set(-0.8, 0.04, 0.9);
   g.add(m2);
 
   // small chipset caps scattered
-  const capMat = makeMat(0x111c26, { metalness: 0.5 });
+  const capMat = makeMat(0x223344, { metalness: 0.55 });
   for (let i = 0; i < 8; i++) {
     const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.08, 6), capMat);
     cap.position.set(-1.0 + Math.random() * 0.6, 0.07, 1.0 - Math.random() * 0.8);
@@ -226,10 +226,10 @@ function buildMotherboard() {
 
 function buildCPU() {
   const g = new THREE.Group();
-  const base = makeMat(0x0a0a0a, { metalness: 0.6, roughness: 0.3 });
+  const base = makeMat(0x3a3f48, { metalness: 0.65, roughness: 0.25 });
   const lid = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.05, 0.68), base);
   g.add(lid);
-  const pcb = makeMat(0x113322, { metalness: 0.1, roughness: 0.8 });
+  const pcb = makeMat(0x1f5c42, { metalness: 0.15, roughness: 0.7 });
   const board = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.02, 0.72), pcb);
   board.position.y = -0.035;
   g.add(board);
@@ -262,10 +262,10 @@ function buildCooler() {
   base.position.y = -0.16;
   g.add(base);
   // fan
-  const fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 8, 16), makeMat(0x16202a));
+  const fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 8, 16), makeMat(0x2c3c4e));
   fanRing.position.set(0, 0.35, 0);
   g.add(fanRing);
-  const fanBladeMat = makeMat(0x2a3a48, { transparent: true, opacity: 0.85 });
+  const fanBladeMat = makeMat(0x46596c, { transparent: true, opacity: 0.85 });
   for (let i = 0; i < 5; i++) {
     const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.1), fanBladeMat);
     blade.position.set(0, 0.35, 0);
@@ -278,10 +278,10 @@ function buildCooler() {
 
 function buildRAM() {
   const g = new THREE.Group();
-  const pcb = makeMat(0x102a1f, { metalness: 0.1, roughness: 0.7 });
+  const pcb = makeMat(0x1d5c43, { metalness: 0.15, roughness: 0.6 });
   const stick = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.0, 0.02), pcb);
   g.add(stick);
-  const heatspreader = makeMat(0x2c3e50, { metalness: 0.7, roughness: 0.3 });
+  const heatspreader = makeMat(0x4a6075, { metalness: 0.6, roughness: 0.3 });
   const cover = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 0.05), heatspreader);
   g.add(cover);
   // accent stripe
@@ -293,10 +293,10 @@ function buildRAM() {
 
 function buildStorage() {
   const g = new THREE.Group();
-  const pcb = makeMat(0x0a1018, { metalness: 0.3, roughness: 0.5 });
+  const pcb = makeMat(0x223344, { metalness: 0.25, roughness: 0.55 });
   const board = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.04, 0.22), pcb);
   g.add(board);
-  const chip = makeMat(0x1c2c3c, { metalness: 0.5, roughness: 0.4 });
+  const chip = makeMat(0x3a4f63, { metalness: 0.45, roughness: 0.4 });
   const controller = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.02, 0.14), chip);
   controller.position.set(-0.2, 0.03, 0);
   g.add(controller);
@@ -308,11 +308,11 @@ function buildStorage() {
 
 function buildGPU() {
   const g = new THREE.Group();
-  const shroud = makeMat(0x141c26, { metalness: 0.6, roughness: 0.3 });
+  const shroud = makeMat(0x2e3d4e, { metalness: 0.5, roughness: 0.35 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.4, 0.85), shroud);
   g.add(body);
   // fans
-  const fanMat = makeMat(0x0a1018, { metalness: 0.3 });
+  const fanMat = makeMat(0x223344, { metalness: 0.3 });
   for (let i = 0; i < 2; i++) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 8, 16), fanMat);
     ring.rotation.x = Math.PI / 2;
@@ -320,11 +320,11 @@ function buildGPU() {
     g.add(ring);
   }
   // backplate
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.04, 0.85), makeMat(0x2a3a48, { metalness: 0.8 }));
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.04, 0.85), makeMat(0x46596c, { metalness: 0.7 }));
   plate.position.y = -0.22;
   g.add(plate);
   // PCIe bracket
-  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.85), makeMat(0x1c2c3c, { metalness: 0.7 }));
+  const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.85), makeMat(0x36495c, { metalness: 0.6 }));
   bracket.position.set(-1.0, -0.1, 0);
   g.add(bracket);
   // accent strip
@@ -336,14 +336,14 @@ function buildGPU() {
 
 function buildFan() {
   const g = new THREE.Group();
-  const frameMat = makeMat(0x141c26, { metalness: 0.4, roughness: 0.5 });
+  const frameMat = makeMat(0x2e3d4e, { metalness: 0.35, roughness: 0.5 });
   const frame = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.18), frameMat);
   g.add(frame);
-  const hubMat = makeMat(0x0a1018, { metalness: 0.3 });
+  const hubMat = makeMat(0x223344, { metalness: 0.3 });
   const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.2, 12), hubMat);
   hub.rotation.x = Math.PI / 2;
   g.add(hub);
-  const bladeMat = makeMat(0x24323e, { transparent: true, opacity: 0.85 });
+  const bladeMat = makeMat(0x4a5d70, { transparent: true, opacity: 0.85 });
   const bladeGroup = new THREE.Group();
   for (let i = 0; i < 7; i++) {
     const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.1), bladeMat);
@@ -361,8 +361,8 @@ function buildFan() {
 
 function buildMonitor() {
   const g = new THREE.Group();
-  const screenMat = makeMat(0x0a1622, { metalness: 0.1, roughness: 0.2, emissive: 0x123a55, emissiveIntensity: 0.35 });
-  const bezelMat = makeMat(0x161e28, { metalness: 0.4, roughness: 0.5 });
+  const screenMat = makeMat(0x1a3550, { metalness: 0.1, roughness: 0.2, emissive: 0x1d4d70, emissiveIntensity: 0.5 });
+  const bezelMat = makeMat(0x2e3d4e, { metalness: 0.35, roughness: 0.5 });
 
   const bezel = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.6, 0.08), bezelMat);
   g.add(bezel);
@@ -383,10 +383,10 @@ function buildMonitor() {
 
 function buildKeyboard() {
   const g = new THREE.Group();
-  const bodyMat = makeMat(0x161e28, { metalness: 0.4, roughness: 0.5 });
+  const bodyMat = makeMat(0x2e3d4e, { metalness: 0.35, roughness: 0.5 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.75), bodyMat);
   g.add(body);
-  const keyMat = makeMat(0x2a3540, { metalness: 0.2, roughness: 0.6 });
+  const keyMat = makeMat(0x46596c, { metalness: 0.2, roughness: 0.55 });
   const cols = 18, rows = 5;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -404,11 +404,11 @@ function buildKeyboard() {
 
 function buildMouse() {
   const g = new THREE.Group();
-  const bodyMat = makeMat(0x1c2630, { metalness: 0.45, roughness: 0.4 });
+  const bodyMat = makeMat(0x36475a, { metalness: 0.4, roughness: 0.4 });
   const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), bodyMat);
   body.scale.set(1, 0.55, 1.5);
   g.add(body);
-  const scrollMat = makeMat(0x0a1018, { metalness: 0.3 });
+  const scrollMat = makeMat(0x223344, { metalness: 0.3 });
   const scroll = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 8), scrollMat);
   scroll.rotation.z = Math.PI / 2;
   scroll.position.set(0, 0.16, 0.05);
@@ -507,7 +507,7 @@ export default function PCBuildLab() {
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(COLORS.bg);
-    scene.fog = new THREE.Fog(COLORS.bg, 14, 26);
+    scene.fog = new THREE.Fog(COLORS.bg, 20, 34);
     sceneRef.current = scene;
 
     const camera = new THREE.PerspectiveCamera(
@@ -525,21 +525,32 @@ export default function PCBuildLab() {
     mount.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Lighting
-    const hemi = new THREE.HemisphereLight(0x8fc4ee, 0x0a1018, 0.85);
+    // Lighting — bright enough to clearly read every part's color/shape
+    const hemi = new THREE.HemisphereLight(0xbfe0ff, 0x1c3550, 1.3);
     scene.add(hemi);
-    const dir = new THREE.DirectionalLight(0xeaf2f8, 0.9);
-    dir.position.set(6, 10, 6);
+    const dir = new THREE.DirectionalLight(0xffffff, 1.3);
+    dir.position.set(6, 10, 8);
     scene.add(dir);
-    const rim = new THREE.PointLight(0x5ec8f8, 0.6, 30);
+    const dirFill = new THREE.DirectionalLight(0xeaf2f8, 0.7);
+    dirFill.position.set(-5, 4, -6);
+    scene.add(dirFill);
+    const rim = new THREE.PointLight(0x5ec8f8, 0.9, 30);
     rim.position.set(-6, 2, 4);
     scene.add(rim);
-    const fillBlue = new THREE.PointLight(0x3d6b99, 0.4, 30);
+    const fillBlue = new THREE.PointLight(0x6f9fd0, 0.7, 30);
     fillBlue.position.set(4, -4, -6);
     scene.add(fillBlue);
+    // Interior light: aimed straight into the case cavity from the front,
+    // since the case is mostly an enclosed box and would otherwise stay dark.
+    const interior = new THREE.PointLight(0xffffff, 1.6, 14);
+    interior.position.set(0, 0.5, 3.5);
+    scene.add(interior);
+    const interiorBack = new THREE.PointLight(0xcfe8ff, 0.8, 12);
+    interiorBack.position.set(0, 1.5, -1);
+    scene.add(interiorBack);
 
     // Grid floor (blueprint style)
-    const grid = new THREE.GridHelper(40, 40, 0x274a6b, 0x18324a);
+    const grid = new THREE.GridHelper(40, 40, 0x335f8a, 0x21405c);
     grid.position.y = -3.4;
     scene.add(grid);
 
