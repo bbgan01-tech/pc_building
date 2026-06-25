@@ -572,14 +572,14 @@ function getTargetTransform(id) {
       return { pos: [1.62, 0.1, 0.2], rot: [0, Math.PI / 2, 0], scale: 0.85 };
     case "monitor":
       // Floats above the case, like sitting on a desk behind/above it.
-      return { pos: [0, 3.4, -0.4], rot: [0, 0, 0], scale: 1.05 };
+      return { pos: [0, 3.6, 1], rot: [0, 0, 0], scale: 1.05 };
     case "keyboard":
       // Flat on the same ground level as the case's feet, clearly in front
       // of the case opening (not underneath it).
       return { pos: [-0.9, -2.0, 3.0], rot: [0, 0, 0], scale: 0.9 };
     case "mouse":
       // Beside the keyboard, same floor height.
-      return { pos: [1.5, -1.65, 3.0], rot: [0, 0, 0], scale: 0.9 };
+      return { pos: [1, -2, 3.0], rot: [0, 0, 0], scale: 0.9 };
     default:
       return { pos: [0, 0, 0], rot: [0, 0, 0], scale: 1 };
   }
