@@ -550,7 +550,13 @@ function getTargetTransform(id) {
       return { pos: mountOnBoard([MOBO_RAM_LOCAL[0], MOBO_RAM_LOCAL[1] - 0.06, MOBO_RAM_LOCAL[2]]), rot: [0, 0, 0], scale: 0.8 };
     case "storage":
       // Small M.2 board mounted flush against the motherboard.
-      return { pos: mountOnBoard(MOBO_M2_LOCAL), rot: [0, 0, Math.PI / 2], scale: 0.85 };
+      return { pos: mountOnBoard(//MOBO_M2_LOCAL
+      [
+          MOBO_M2_LOCAL[0], // แกนซ้าย-ขวา (บนเมนบอร์ด)
+          MOBO_M2_LOCAL[1], // แกนชิด-ห่าง (หน้าบอร์ดลอย-จม)
+          MOBO_M2_LOCAL[2]  // แกนขึ้น-ลง (แนวตั้งของเคส)
+        ]   
+      ), rot: [/*0, 0, Math.PI / 2*/Math.PI / 2, 0, Math.PI / 2], scale: 0.85 };
     case "gpu":
       // A real GPU plugs in horizontally below the CPU and sticks straight
       // out toward the camera - its long axis is already horizontal in
