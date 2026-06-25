@@ -8,7 +8,7 @@ import * as THREE from "three";
    ============================================================ */
 
 const COLORS = {
-  bg: 0x142440,
+  bg: "#c1dfea",
   bgHex: "#142440",
   line: "#3d6b99",
   lineDim: "#274a6b",
