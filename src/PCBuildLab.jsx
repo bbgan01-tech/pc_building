@@ -709,7 +709,8 @@ export default function PCBuildLab() {
 
       // spin any fan blade groups
       fansRef.current.forEach((bladeGroup) => {
-        bladeGroup.rotation.x += dt * 6;
+        //bladeGroup.rotation.x += dt * 6;
+         bladeGroup.rotation.z += dt * 6;
       });
 
       // gentle camera auto-breathe only when not dragging
