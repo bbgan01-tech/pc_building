@@ -700,18 +700,29 @@ export default function PCBuildLab() {
     let raf;
     const clock = new THREE.Clock();
     function animate() {
-      raf = requestAnimationFrame(animate);
-      const dt = clock.getDelta();
-      frameRef.current += dt;
+       // spin any fan blade groups
+      fansRef.current.forEach((bladeGroup) => {
+        // เช็กว่าถ้ามีจำนวนลูก (ใบพัด) เท่ากับ 7 ใบ แปลว่าเป็นพัดลมเคส (จากฟังก์ชัน buildFan)
+        if (bladeGroup.children.length === 7) {
+          bladeGroup.rotation.x += dt * 6; // สั่งหมุนแกน X แทนเพื่อไม่ให้ส่ายแกว่ง
+        } else {
+          // ถ้าไม่ใช่ (เป็นพัดลม Cooler ที่มี 5 ใบพัด) ให้หมุนแกน Z ปกติตามเดิม
+          bladeGroup.rotation.z += dt * 6;
+        }
+      });
+       
+      //raf = requestAnimationFrame(animate);
+      //const dt = clock.getDelta();
+      //frameRef.current += dt;
 
       // gentle ambient particle drift
-      particles.rotation.y += dt * 0.01;
+      //particles.rotation.y += dt * 0.01;
 
       // spin any fan blade groups
-      fansRef.current.forEach((bladeGroup) => {
+      //fansRef.current.forEach((bladeGroup) => {
         //bladeGroup.rotation.x += dt * 6;
-         bladeGroup.rotation.z += dt * 6;
-      });
+        // bladeGroup.rotation.z += dt * 6;
+      //});
 
       // gentle camera auto-breathe only when not dragging
       if (!orbitRef.current.dragging) {
