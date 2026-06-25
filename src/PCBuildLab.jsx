@@ -539,7 +539,7 @@ function getTargetTransform(id) {
       // just sits right on top of the CPU, pushed slightly toward the
       // camera so the fan isn't buried against the board.
       return {
-        pos: mountOnBoard([MOBO_SOCKET_LOCAL[0], MOBO_SOCKET_LOCAL[1] - 0.1, MOBO_SOCKET_LOCAL[2]]),
+        pos: mountOnBoard([MOBO_SOCKET_LOCAL[0], MOBO_SOCKET_LOCAL[1] - 0.3, MOBO_SOCKET_LOCAL[2]]),
         rot: [0, 0, 0],
         scale: 0.85,
       };
