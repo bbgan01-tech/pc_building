@@ -378,11 +378,23 @@ function buildFan() {
     hub.position.y = offsetY;
     g.add(hub);
 
-    const bladeGroup = new THREE.Group();
+    /*const bladeGroup = new THREE.Group();
     bladeGroup.position.y = offsetY;
     for (let i = 0; i < 7; i++) {
       const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.1), bladeMat);
       blade.rotation.y = (i / 7) * Math.PI * 2;
+      blade.translateX(0.2);
+      bladeGroup.add(blade);
+    }
+    g.add(bladeGroup);
+    if (!g.userData.spinParts) g.userData.spinParts = [];
+    g.userData.spinParts.push(bladeGroup);*/
+
+     const bladeGroup = new THREE.Group();
+    bladeGroup.position.y = offsetY;
+    for (let i = 0; i < 7; i++) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.02), bladeMat);
+      blade.rotation.z = (i / 7) * Math.PI * 2;
       blade.translateX(0.2);
       bladeGroup.add(blade);
     }
