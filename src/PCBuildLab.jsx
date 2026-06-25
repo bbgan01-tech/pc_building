@@ -168,7 +168,7 @@ function buildPSU() {
   const fanMat = makeMat(0x223044, { metalness: 0.25, roughness: 0.7 });
   const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.04, 16), fanMat);
   fan.rotation.x = Math.PI / 2;
-  fan.position.set(0, 0.47, 0);
+  fan.position.set(0, -0.47, 0);
   g.add(fan);
   // cable stub
   const cableMat = makeMat(0x1c2838, { metalness: 0.15, roughness: 0.8 });
