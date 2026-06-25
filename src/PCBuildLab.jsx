@@ -389,18 +389,27 @@ function buildFan() {
     g.add(bladeGroup);
     if (!g.userData.spinParts) g.userData.spinParts = [];
     g.userData.spinParts.push(bladeGroup);*/
+//เริ่ม-ใหม่
+// 1. สร้าง Group สำหรับรวมใบพัดทั้งหมด
+    const bladeGroup = new THREE.Group();
+    
+    // 2. สร้าง Pivot Group ครอบอีกชั้นหนึ่งเพื่อทำหน้าที่เป็น "แกนหมุนบริสุทธิ์"
+    const fanPivot = new THREE.Group();
+    fanPivot.position.y = offsetY; // ย้ายตำแหน่งความสูงมาไว้ที่ตัวครอบแทน
+    fanPivot.add(bladeGroup); // ใส่กลุ่มใบพัดเข้าไปข้างใน
+    g.add(fanPivot);
 
-     const bladeGroup = new THREE.Group();
-    bladeGroup.position.y = offsetY;
     for (let i = 0; i < 7; i++) {
       const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.1, 0.02), bladeMat);
       blade.rotation.z = (i / 7) * Math.PI * 2;
       blade.translateX(0.2);
       bladeGroup.add(blade);
     }
-    g.add(bladeGroup);
+
+    // 3. ลงทะเบียนตัว fanPivot (แทน bladeGroup เดิม) เพื่อเอาไปสั่งหมุนในลูป
     if (!g.userData.spinParts) g.userData.spinParts = [];
-    g.userData.spinParts.push(bladeGroup);
+    g.userData.spinParts.push(fanPivot);
+     //จบ-ใหม่
 
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.025, 8, 20), ringMat);
     ring.position.y = offsetY;
