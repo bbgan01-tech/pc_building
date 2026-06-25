@@ -8,7 +8,7 @@ import * as THREE from "three";
    ============================================================ */
 
 const COLORS = {
-  bg: "#c1dfea",
+  bg: /*0x142440*/"#c1dfea",
   bgHex: "#142440",
   line: "#3d6b99",
   lineDim: "#274a6b",
@@ -287,7 +287,7 @@ function buildCooler() {
   const fanBladeMat = makeMat(0x46596c, { transparent: true, opacity: 0.85 });
   const bladeGroup = new THREE.Group();
   bladeGroup.position.set(0, 0.5, 0.3);
-   for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 5; i++) {
     const blade = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.02), fanBladeMat);
     blade.rotation.z = (i / 5) * Math.PI * 2;
     blade.translateX(0.14);
@@ -379,16 +379,22 @@ function buildFan() {
     g.add(hub);
 
     const bladeGroup = new THREE.Group();
-    bladeGroup.position.y = offsetY;
+    // bladeGroup.position.y = offsetY;
+    bladeGroup.position.y = -0.15;
     for (let i = 0; i < 7; i++) {
       const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.1), bladeMat);
       blade.rotation.y = (i / 7) * Math.PI * 2;
+      blade.rotation.z = Math.PI / 2;
       blade.translateX(0.2);
       bladeGroup.add(blade);
     }
     g.add(bladeGroup);
-    if (!g.userData.spinParts) g.userData.spinParts = [];
-    g.userData.spinParts.push(bladeGroup);
+    //พัดลมเก่า
+    /*if (!g.userData.spinParts) g.userData.spinParts = [];
+    g.userData.spinParts.push(bladeGroup);*/
+    //พัดลมใหม่
+    if (!g.userData.caseFans) g.userData.caseFans = [];
+    g.userData.caseFans.push(bladeGroup);
 
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.025, 8, 20), ringMat);
     ring.position.y = offsetY;
@@ -572,14 +578,14 @@ function getTargetTransform(id) {
       return { pos: [1.62, 0.1, 0.2], rot: [0, Math.PI / 2, 0], scale: 0.85 };
     case "monitor":
       // Floats above the case, like sitting on a desk behind/above it.
-      return { pos: [0, 3.6, 1], rot: [0, 0, 0], scale: 1.05 };
+      return { pos: [0, 3.6, /*-0.4*/1], rot: [0, 0, 0], scale: 1.05 };
     case "keyboard":
       // Flat on the same ground level as the case's feet, clearly in front
       // of the case opening (not underneath it).
       return { pos: [-0.9, -2.0, 3.0], rot: [0, 0, 0], scale: 0.9 };
     case "mouse":
       // Beside the keyboard, same floor height.
-      return { pos: [1, -2, 3.0], rot: [0, 0, 0], scale: 0.9 };
+      return { pos: [/*1.5*/1, -2, 3.0], rot: [0, 0, 0], scale: 0.9 };
     default:
       return { pos: [0, 0, 0], rot: [0, 0, 0], scale: 1 };
   }
@@ -602,6 +608,7 @@ export default function PCBuildLab() {
   const mouseRef = useRef(new THREE.Vector2());
   const animatingRef = useRef(false);
   const fansRef = useRef([]);
+  const caseFansRef = useRef([]);
   const frameRef = useRef(0);
   const orbitRef = useRef({ theta: 0.5, phi: 1.15, radius: 11, dragging: false, lastX: 0, lastY: 0 });
 
@@ -707,7 +714,7 @@ export default function PCBuildLab() {
 
     let raf;
     const clock = new THREE.Clock();
-     
+
     function animate() {
       raf = requestAnimationFrame(animate);
       const dt = clock.getDelta();
@@ -719,8 +726,15 @@ export default function PCBuildLab() {
       // spin any fan blade groups
       fansRef.current.forEach((bladeGroup) => {
         //bladeGroup.rotation.x += dt * 6;
-         bladeGroup.rotation.z += dt * 6;
+        bladeGroup.rotation.z += dt * 6;
       });
+
+      // พัดลมเคส หมุนแยกอิสระ (ปรับเปลี่ยนแกน หรือปรับความเร็วตรงนี้ได้เลย ไม่กระทบ Cooler)
+      if (caseFansRef.current) {
+        caseFansRef.current.forEach((caseFan) => {
+          caseFan.rotation.y += dt * 12; // ตัวอย่าง: สั่งให้พัดลมเคสหมุนเร็วกว่า 2 เท่า
+        });
+      }
 
       // gentle camera auto-breathe only when not dragging
       if (!orbitRef.current.dragging) {
@@ -846,6 +860,10 @@ export default function PCBuildLab() {
       }
       if (mesh.userData.spinParts) {
         fansRef.current.push(...mesh.userData.spinParts);
+      }
+      if (mesh.userData.caseFans) {
+        if (!caseFansRef.current) caseFansRef.current = [];
+        caseFansRef.current.push(...mesh.userData.caseFans);
       }
       mesh.traverse((child) => {
         if (child.userData && child.userData.spinPart) {
