@@ -287,7 +287,7 @@ function buildCooler() {
   const fanBladeMat = makeMat(0x46596c, { transparent: true, opacity: 0.85 });
   const bladeGroup = new THREE.Group();
   bladeGroup.position.set(0, 0.5, 0.3);
-  for (let i = 0; i < 5; i++) {
+   for (let i = 0; i < 5; i++) {
     const blade = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.02), fanBladeMat);
     blade.rotation.z = (i / 5) * Math.PI * 2;
     blade.translateX(0.14);
