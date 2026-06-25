@@ -383,7 +383,7 @@ function buildFan() {
     for (let i = 0; i < 7; i++) {
       const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.1), bladeMat);
       blade.rotation.y = (i / 7) * Math.PI * 2;
-      blade.translateY(0.2);
+      blade.translateX(0.2);
       bladeGroup.add(blade);
     }
     g.add(bladeGroup);
